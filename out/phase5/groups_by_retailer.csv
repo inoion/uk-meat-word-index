@@ -1,0 +1,6 @@
+retailer_name,A,B1,B2,C,D,D_fresh_meat_no_list,fish_out_of_scope,non_meat_use,pet_food,nonfood,name_not_matched,tesco_marketplace_tiles_excluded,N_headline,A_pct,B1_pct,B2_pct,C_pct
+Asda,62,222,27,2346,62,303,31,29,659,169,7,0,2657,2.3,8.4,1.0,88.3
+Morrisons,29,188,30,1495,24,201,25,31,431,175,6,0,1742,1.7,10.8,1.7,85.8
+Sainsbury's,67,132,21,1363,3,225,30,33,499,152,0,0,1583,4.2,8.3,1.3,86.1
+Tesco,66,206,35,2508,208,270,28,51,502,170,1,1816,2815,2.3,7.3,1.2,89.1
+Total,224,748,113,7712,297,999,114,144,2091,666,14,1816,8797,2.5,8.5,1.3,87.7

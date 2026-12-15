@@ -1,0 +1,6 @@
+retailer,N_headline,A,B_strict,B_loose,no_meat_derived_pct_strict,no_meat_tissue_pct_loose,B_pct_strict,B_pct_loose,moved_meat_derived_only
+Tesco,2815,66,241,321,10.9,13.7,8.6,11.4,80
+Asda,2657,62,249,347,11.7,15.4,9.4,13.1,98
+Morrisons,1742,29,218,282,14.2,17.9,12.5,16.2,64
+Sainsbury's,1583,67,153,259,13.9,20.6,9.7,16.4,106
+Total,8797,224,861,1209,12.3,16.3,9.8,13.7,348

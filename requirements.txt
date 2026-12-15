@@ -1,0 +1,8 @@
+# Tested with Python 3.12 (3.12.10). Direct dependencies, pinned to the versions used for the study.
+httpx==0.29.0
+tenacity==9.2.1
+selectolax==1.0.2
+beautifulsoup4==4.15.0
+pandas==3.1.2
+matplotlib==3.11.2
+python-dotenv==1.2.4
