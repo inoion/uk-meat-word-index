@@ -1,98 +1,118 @@
 # UK Meat Word Index
 
-How many UK supermarket products use a meat word in their name, and how many of those contain no meat? This ScrapeOps data study collected product listings from Tesco, Asda, Morrisons and Sainsbury's whose names use one of 31 reserved meat words (such as beef, chicken, bacon and steak), read each published ingredient list, and sorted the listings into plant-based substitutes, meat-free products named for a flavour or dish, and products that contain meat. The data was collected with the [ScrapeOps Proxy API](https://scrapeops.io/) on 12–14 December 2026. The full findings are in [REPORT.md](REPORT.md).
+![Python 3.12](https://img.shields.io/badge/python-3.12-257de0) ![Code: MIT](https://img.shields.io/badge/code-MIT-00b894) ![Data: CC BY 4.0](https://img.shields.io/badge/data-CC%20BY%204.0-f47230)
 
-## Headline result
+**Smoky bacon crisps with no bacon. Chicken noodles with no chicken. How common are they?**
 
-| Group | What it is | Listings | Share |
-|---|---|---|---|
-| A | Plant-based substitute | 224 | 2.5% |
-| B1 | No meat ingredient, flavour-named | 748 | 8.5% |
-| B2 | No meat ingredient, named for a dish or use | 113 | 1.3% |
-| C | Contains meat | 7,712 | 87.7% |
+This project looked at 8,797 product listings from Tesco, Asda, Morrisons and Sainsbury's whose names use a meat word such as *beef*, *chicken*, *bacon* or *steak*. It read each ingredient list and checked whether the product contains meat.
 
-**Group B (B1 + B2) is 9.8% of listings under the strict definition and 13.7% under the loose one.**
+**The answer: 9.8% contain no meat ingredient and are not plant-based substitutes either.** They are mostly noodles, sauces and crisps.
 
-- **Strict (primary):** no meat-derived ingredient. Meat fat, stock, extract, powder, skin and bones count as meat.
-- **Loose:** no meat tissue. The product may contain meat fat, extract or powder.
-
-> **Base: N = 8,797 product listings with an ingredient list.** A product sold at several retailers counts once per
-> retailer. Fresh meat with no list is outside the base; including those 999 listings as C would give a strict B
-> share of 8.8%.
+[Full report](REPORT.md) · [Dataset (CSV)](out/public/uk_meat_word_index_dataset_public.csv) · [Data dictionary](out/data_dictionary.md)
 
 ![Share of listings in groups A, B1 and B2, by retailer](out/charts/01_headline_share_by_retailer.png)
 
-## Repository structure
+## How listings are grouped
+
+| Group | Meaning | Example | Listings | Share |
+|---|---|---|---|---|
+| **A** | Plant-based substitute | ASDA OMV! Plant Based by 2 No Chicken Kievs | 224 | 2.5% |
+| **B1** | No meat ingredient, named for a flavour | Walkers Smoky Bacon Multipack Crisps | 748 | 8.5% |
+| **B2** | No meat ingredient, named for a dish or use | Patak's Indian Butter Chicken Curry Sauce | 113 | 1.3% |
+| **C** | Contains meat | ASDA Chicken & Gravy Puff Pastry Pie | 7,712 | 87.7% |
+
+Counts are product listings with an ingredient list, so a product sold at two retailers counts twice. Fresh meat with no ingredient list is left out. Counting those 999 listings as C would lower the 9.8% to 8.8%.
+
+## Key findings
+
+### Noodles, sauces and crisps make up most of group B
+
+![Group B by product type](out/charts/03_B_by_category.png)
+
+### "Chicken" is by far the most used word
+
+It appears in 536 of the 861 group B names.
+
+![Group B by meat word](out/charts/04_B_by_term.png)
+
+### The result depends on what counts as meat
+
+Under the strict definition used above, meat fat, stock, extract and powder all count as meat. If they don't count, group B rises from 9.8% to 13.7%.
+
+![Group B under the strict and loose definitions](out/charts/08_strict_vs_loose_range.png)
+
+More charts, including the top 20 brands, are in [`out/charts/`](out/charts/).
+
+## Use the data
+
+The dataset has one row per listing. The main columns look like this:
+
+| retailer | name | group | reason |
+|---|---|---|---|
+| asda | Walkers Smoky Bacon Multipack Crisps 6x25g | B1 | no meat ingredient; flavouring term: seasoning |
+| asda | Patak's Indian Butter Chicken Curry Sauce 450g | B2 | no meat ingredient; no flavouring term |
+| asda | ASDA Chicken & Gravy Puff Pastry Pie 500g | C | meat ingredient: chicken, chicken fat, chicken stock |
+
+The file also has listings outside the 8,797, such as pet food and fish. To get the headline set, keep the rows in groups A, B1, B2 and C. Ingredient text and prices are not included.
+
+## Run the code
+
+You need Python 3.12 and Bash (Git Bash on Windows).
+
+```bash
+./run.sh setup   # create .venv and install requirements
+./run.sh test    # run the tests; no data or API key needed
+```
+
+<details>
+<summary><b>Collect the data again</b></summary>
+
+The raw pages and the database (`data/study.db`) are not in this repository because they hold ingredient text and prices. You can rebuild them with your own [ScrapeOps](https://scrapeops.io/) API key, which the fetcher uses as its proxy. A full run is about 51,000 requests (about 51,000 credits). It creates a new snapshot, so the counts will differ.
+
+```bash
+cp .env.example .env  # then add your key
+
+# fetch pages: costs credits, can be stopped and resumed
+./run.sh phase1       # find candidate listings
+./run.sh phase2       # fetch their product pages
+./run.sh phase2b      # fetch the full Tesco catalogue
+
+# analyse the stored pages
+./run.sh parseaudit   # check the parsed ingredients
+./run.sh phase3       # classify and summarise
+./run.sh shares       # share of food range (Tesco, Asda)
+./run.sh phase5       # tables, charts and dataset
+```
+
+The analysis steps need `data/study.db` and stop with a clear message if it is missing. `v4recheck` also needs review files that are not distributed. Set the number of parallel requests with `CONCURRENCY` in `.env` (default 150, maximum 200).
+
+</details>
+
+<details>
+<summary><b>Repository structure</b></summary>
 
 | Path | What it is |
 |---|---|
 | `REPORT.md` | Findings, method, validation and limits |
-| `out/public/uk_meat_word_index_dataset_public.csv` | Public dataset, one row per listing: URL, group, reason, flags (no ingredient text or prices) |
-| `out/data_dictionary.md` | [Data dictionary](out/data_dictionary.md): what each column means |
-| `out/phase5/` | Summary tables (CSV) |
-| `out/charts/` | Nine charts (PNG) |
-| `src/umwi/` | Fetcher, retailer parsers, term matching and the rule-based classifier (`classify.py`, v4) |
-| `scripts/` | Reports, review samples, parse audit and analysis |
-| `tests/` | Unit tests on hand-written synthetic strings |
-| `run.sh` | Entry point for every step |
+| `out/public/` | Public dataset |
+| `out/phase5/` | Summary tables |
+| `out/charts/` | Charts |
+| `src/umwi/` | Fetcher, parsers and the rule-based classifier |
+| `scripts/` | Analysis and review scripts |
+| `tests/` | Unit tests |
+| `run.sh` | Runs every step |
 
-## What runs from this repository alone
-
-| Works from a fresh clone | Needs `data/study.db` | Needs files that are not distributed |
-|---|---|---|
-| `setup`, `test` | `parseaudit` (also needs `data/raw/`), `phase3`, `shares`, `phase5` | `v4recheck` (the review files) |
-
-The database and the raw pages hold ingredient text and prices, so they are not distributed. Without the database,
-these steps stop with a clear message. You can rebuild it with your own ScrapeOps key (next section). To use the
-results without re-fetching, start from `out/public/` and `out/phase5/`.
-
-## Reproduce with your own ScrapeOps key
-
-You need Python 3.12, Bash (Git Bash on Windows) and a ScrapeOps API key. The full run used about **51,000 plain
-requests, or about 51,000 credits**. It is a new snapshot, so counts will differ from the December 2026 results.
-
-```bash
-./run.sh setup        # create .venv and install requirements
-cp .env.example .env  # then add your key
-
-# fetching: costs credits; resumable, and cached pages are not fetched again
-./run.sh phase1       # find candidate listings (search and sitemaps)
-./run.sh phase2       # product pages for the candidates
-./run.sh phase2b      # full Tesco catalogue
-
-# analysis: runs from the stored data
-./run.sh parseaudit   # re-parse ingredients, flag text that belongs to another product
-./run.sh phase3       # classify and summarise
-./run.sh shares       # share of food range (Tesco, Asda)
-./run.sh phase5       # tables, charts, dataset
-```
-
-- **Concurrency** is read from `CONCURRENCY` in `.env` (default 150, maximum 200). Set it to what your plan allows.
-- **Paid proxy options** such as `render_js` are blocked unless you set `UMWI_ALLOW_PAID`. The study used none.
-
-## Tests
-
-```bash
-./run.sh test
-```
-
-The tests need no API key and no data. They cover term matching, the classification rules and the missing-database check.
+</details>
 
 ## Limits
 
-- The study describes how names are used today. It does not say that any product will be banned or renamed.
-- Ocado is excluded and Sainsbury's coverage is partial.
-- The classifier is rule-based. An LLM-assisted blind review agreed with it on 93.3% of 300 listings (v2) and, after fixes, on 97.6% of 170 new ones (v3). The published v4 adds small fixes from that second round.
+- This is a snapshot from 12–14 December 2026. Names and recipes change.
+- Ocado is not covered, and Sainsbury's coverage is partial.
+- The classifier uses rules, so some borderline listings may be in the wrong group. In an LLM-assisted blind review, it matched the reviewer on 97.6% of 170 listings.
+- The study describes how names are used today. It does not say any product will be banned or renamed.
 
-See [REPORT.md](REPORT.md#limits) for the full list.
+The [report](REPORT.md#limits) has the full list.
 
 ## Licence
 
-- **Code:** MIT (see [LICENSE](LICENSE)).
-- **Data:** CC BY 4.0 for `out/public/`, `out/phase5/` and `out/charts/` only (see [LICENSE-DATA.md](LICENSE-DATA.md)). Raw ingredient text and prices are not distributed.
-
-## How to cite
-
-> ScrapeOps (2026). *UK Meat Word Index* [data set and code]. Data collected 12–14 December 2026. CC BY 4.0 (data), MIT (code).
-
-Please include a link to this repository.
+Code is [MIT](LICENSE). The dataset, summary tables and charts are [CC BY 4.0](LICENSE-DATA.md).
