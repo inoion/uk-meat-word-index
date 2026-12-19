@@ -43,6 +43,18 @@ Under the strict definition used above, meat fat, stock, extract and powder all 
 
 More charts, including the top 20 brands, are in [`out/charts/`](out/charts/).
 
+## How it was built
+
+Each retailer needed a different way to find products. Recon came first: one or two pages per site, noting where every field lives.
+
+![Where each field lives, from the recon notes](docs/screenshots/02_field_map.png)
+
+Every request went into a SQLite log, and every page was cached on disk. When the 41,409-page Tesco run was killed halfway through, the restart skipped what was already done.
+
+![The resumed Tesco run](docs/screenshots/06_bulk_run.png)
+
+![Every request by retailer and HTTP status](docs/screenshots/05_status_codes.png)
+
 ## Use the data
 
 The dataset has one row per listing. The main columns look like this:
@@ -63,6 +75,8 @@ You need Python 3.12 and Bash (Git Bash on Windows).
 ./run.sh setup   # create .venv and install requirements
 ./run.sh test    # run the tests; no data or API key needed
 ```
+
+![Fresh clone, setup and tests](docs/screenshots/01_setup_and_tests.png)
 
 <details>
 <summary><b>Collect the data again</b></summary>
